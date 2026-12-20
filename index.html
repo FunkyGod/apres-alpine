@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#255763">
+  <title>Après Alpine · 雪后初晴</title>
+  <link rel="stylesheet" href="apres.css">
+</head>
+<body>
+  <div id="app">
+    <div id="stage" aria-label="Après Alpine 滑雪游戏">
+      <canvas id="game" width="1280" height="720"></canvas>
+
+      <!-- HUD -->
+      <div id="hud" class="hidden" aria-live="off">
+        <div class="hud-side hud-left">
+          <div class="hud-chip">
+            <span class="hud-label">距离</span>
+            <span id="hud-dist" class="hud-value">0</span>
+            <span class="hud-unit">m</span>
+          </div>
+        </div>
+        <div class="hud-center">
+          <div class="progress-track">
+            <div id="hud-progress-fill" class="progress-fill"></div>
+            <div id="hud-progress-dot" class="progress-dot"></div>
+          </div>
+          <div id="hud-carve" class="carve-tag">换刃 × 0</div>
+        </div>
+        <div class="hud-side hud-right">
+          <div id="hud-speed-chip" class="hud-chip speed-chip">
+            <span id="hud-speed" class="hud-value speed-num">0</span>
+            <span class="hud-unit">km/h</span>
+          </div>
+          <button id="btn-pause" class="icon-btn" aria-label="暂停" title="暂停 (P)">
+            <span class="pause-bars"><i></i><i></i></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Touch buttons -->
+      <div id="controls" class="hidden">
+        <div class="pad pad-left">
+          <button class="ctrl steer" data-apres-key="left" aria-label="左转">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 8 L14 24 L30 40" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>左转</span>
+          </button>
+          <button class="ctrl steer" data-apres-key="right" aria-label="右转">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 8 L34 24 L18 40" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>右转</span>
+          </button>
+        </div>
+        <div class="pad pad-right">
+          <button class="ctrl prone" data-apres-key="prone" aria-label="匍匐">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 37 H42 M11 27 Q22 12 36 27 L40 31 H15 Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><circle cx="36" cy="18" r="5" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+            <span>匍匐</span>
+          </button>
+          <button class="ctrl roll" data-apres-key="roll" aria-label="翻滚起跳">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M37 20 A15 15 0 1 0 36 34 M36 8 L37 21 L25 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>翻滚</span>
+          </button>
+          <button class="ctrl jump" data-apres-key="jump" aria-label="跳跃">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 31 Q24 5 38 31 M17 17 L25 11 L29 21 M8 39 H40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>跳跃</span>
+          </button>
+          <button class="ctrl brake" data-apres-key="brake" aria-label="减速">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7 L40 36 H8 Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M24 18 V27" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
+            <span>减速</span>
+          </button>
+          <button class="ctrl tuck" data-apres-key="tuck" aria-label="压低加速">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M26 5 L12 26 H22 L18 43 L36 20 H26 Z" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/></svg>
+            <span>压低 / 加速</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="edge-warning" class="hidden">偏离雪道 · 压回中央！</div>
+      <div id="action-hint" class="hidden" aria-live="polite"></div>
+
+      <!-- Start -->
+      <div id="start-screen" class="overlay overlay-start">
+        <div class="start-shade"></div>
+        <div class="start-card">
+          <div class="eyebrow">单板滑雪 · 一段雪道</div>
+          <h1 class="title"><span class="title-en">APRÈS</span><span class="title-en title-en2">ALPINE</span></h1>
+          <div class="title-zh">雪后初晴</div>
+          <p class="lede">循着松林间的雪痕换刃下山，跃过雪岩，压低穿过飘带。</p>
+          <div class="howto">
+            <div class="how-item"><b>↶</b><span>点翻滚蹬地侧滚 · 按住匍匐贴板</span></div>
+            <div class="how-item"><b>◀ ▶</b><span>左转 / 右转</span></div>
+            <div class="how-item"><b>⚡</b><span>按住压低加速 / 穿飘带</span></div>
+            <div class="how-item"><b>↗</b><span>点按跳跃 / 越过雪岩</span></div>
+            <div class="how-item"><b>▲</b><span>按住减速控速</span></div>
+          </div>
+          <button id="btn-start" class="primary-btn" disabled>
+            <span id="btn-start-text">雪场准备中…</span>
+            <svg viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12 H30 M21 3 L31 12 L21 21" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="hint-line">手机请横屏 · 按住按钮可连续操作 · 可多指同时按住</div>
+          <div id="load-error" class="load-error hidden"></div>
+        </div>
+      </div>
+
+      <!-- Pause -->
+      <div id="pause-screen" class="overlay overlay-dim hidden">
+        <div class="panel">
+          <div class="eyebrow">PAUSE</div>
+          <h2>歇口气</h2>
+          <p class="panel-sub">雪道还在前面等你。</p>
+          <div class="btn-row">
+            <button id="btn-resume" class="primary-btn small"><span>继续滑行</span></button>
+            <button id="btn-restart-pause" class="ghost-btn">重新开始</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Finish -->
+      <div id="finish-screen" class="overlay overlay-dim hidden">
+        <div class="panel panel-finish">
+          <div class="eyebrow">FINISH · 抵达山脚</div>
+          <h2>滑得漂亮。</h2>
+          <div class="stats">
+            <div class="stat"><span class="stat-l">用时</span><span id="fin-time" class="stat-v">0.0<small>s</small></span></div>
+            <div class="stat"><span class="stat-l">最高速度</span><span id="fin-top" class="stat-v">0<small>km/h</small></span></div>
+            <div class="stat"><span class="stat-l">换刃</span><span id="fin-carve" class="stat-v">0<small>次</small></span></div>
+            <div class="stat"><span class="stat-l">最佳用时</span><span id="fin-best" class="stat-v">--</span></div>
+            <div class="stat"><span class="stat-l">腾空</span><span id="fin-jump" class="stat-v">0</span></div>
+            <div class="stat"><span class="stat-l">碰撞</span><span id="fin-hits" class="stat-v">0</span></div>
+            <div class="stat"><span class="stat-l">翻滚落地</span><span id="fin-roll" class="stat-v">0</span></div>
+            <div class="stat"><span class="stat-l">失衡恢复</span><span id="fin-roll-fails" class="stat-v">0</span></div>
+          </div>
+          <div class="btn-row">
+            <button id="btn-again" class="primary-btn"><span>再滑一次</span>
+              <svg viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12 H30 M21 3 L31 12 L21 21" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div class="hint-line">按住 ◀ ▶ 换弯 · 加速时注意压住线路</div>
+        </div>
+      </div>
+
+      <div id="debug" class="hidden"></div>
+    </div>
+    <!-- rotate hint -->
+    <div id="rotate-hint">
+      <div class="rotate-card">
+        <div class="rotate-phone"></div>
+        <div class="rotate-title">请横屏游玩</div>
+        <div class="rotate-sub">把这台手机横过来，握住两侧按钮。</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/apres/assets.js"></script>
+  <script src="src/apres/palette.js"></script>
+  <script src="src/apres/sim.js"></script>
+  <script src="src/apres/input.js"></script>
+  <script src="src/apres/fx.js"></script>
+  <script src="src/apres/world-render.js"></script>
+  <script src="src/apres/main.js"></script>
+</body>
+</html>
